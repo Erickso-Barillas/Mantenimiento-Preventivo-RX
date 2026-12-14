@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Sistema digital de inspección, mantenimiento preventivo y auditoría para equipos de rayos X (2026).">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mantenimiento RX">
+
+  <title>Mantenimiento Preventivo RX - Checklist 2026</title>
+
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <link rel="manifest" href="./manifest.json">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+
+  <!-- PANTALLA DE INICIO DE SESIÓN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <img src="./icons/icon-192.svg" alt="Logo Mantenimiento RX" class="w-16 h-16 rounded-2xl shadow-lg">
+        <h1 class="text-xl font-bold app-title">Mantenimiento Preventivo RX</h1>
+        <p class="text-xs text-muted-theme">Ingrese sus credenciales para acceder al sistema</p>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="loginUser" class="block text-xs font-medium text-secondary-theme mb-1">Usuario</label>
+          <input type="text" id="loginUser" required autocomplete="username" placeholder="Ingrese su usuario" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition">
+        </div>
+
+        <div>
+          <label for="loginPass" class="block text-xs font-medium text-secondary-theme mb-1">Contraseña</label>
+          <input type="password" id="loginPass" required autocomplete="current-password" placeholder="Ingrese su contraseña" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition">
+        </div>
+
+        <p id="loginError" class="hidden text-xs font-medium text-red-500 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
+
+        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-lg transition transform active:scale-95">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Iniciar Sesión</span>
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-theme flex items-center justify-center">
+        <button type="button" onclick="toggleThemeMode()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl input-theme border text-xs font-medium transition">
+          <i id="themeIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <span id="themeLabel">Modo Nocturno</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Header / Navigation Bar -->
+    <header class="app-header sticky top-0 z-40 backdrop-blur-md border-b px-4 py-3 sm:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img src="./icons/icon-192.svg" alt="Logo Mantenimiento RX" class="w-11 h-11 rounded-xl shadow-lg">
+          <div>
+            <h1 class="text-lg font-bold tracking-tight app-title flex items-center gap-2">
+              Mantenimiento Preventivo RX
+              <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">v2026</span>
+            </h1>
+            <p class="text-xs app-subtitle">Sistema Digital de Inspección</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto">
+          <button id="btnInstallApp" onclick="installPWA()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-medium transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Instalar App</span>
+          </button>
+
+          <button type="button" onclick="toggleThemeMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl input-theme border text-xs font-medium transition">
+            <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+            <span id="themeLabel">Modo Nocturno</span>
+          </button>
+
+          <div class="flex items-center input-theme p-1 rounded-xl border">
+            <button id="tabNew" onclick="switchTab('new')" class="flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all bg-brand-600 text-white shadow-md">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Nueva Inspección</span>
+            </button>
+            <button id="tabHistory" onclick="switchTab('history')" class="flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-muted-theme transition-all">
+              <i data-lucide="history" class="w-4 h-4"></i>
+              <span>Historial</span>
+              <span id="historyBadge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-slate-700 text-slate-100 rounded-full font-bold">0</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="logoutSession()" title="Cerrar sesión" class="flex items-center gap-1.5 px-3 py-2 rounded-xl input-theme border hover:border-red-500 text-xs font-medium text-muted-theme hover:text-red-500 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-8 mt-6 flex-1">
+
+      <!-- VIEW 1: NUEVA INSPECCIÓN / EDITAR -->
+      <div id="viewInspection" class="space-y-6">
+
+        <!-- Floating Progress Header -->
+        <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-xl font-bold app-title flex items-center gap-2" id="formTitle">
+                <i data-lucide="clipboard-check" class="text-indigo-500"></i>
+                Registro de Inspección
+              </h2>
+              <p class="text-xs text-muted-theme mt-1">Complete los datos del equipo y las 9 secciones de revisión técnica.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="resetFormWithConfirm()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg input-theme border text-xs font-medium transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Limpiar
+              </button>
+              <button onclick="saveInspection()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-95">
+                <i data-lucide="save" class="w-4 h-4"></i> Guardar Mantenimiento
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div>
+            <div class="flex justify-between items-center text-xs text-muted-theme mb-1.5">
+              <span>Progreso de Verificación</span>
+              <span id="progressPercent" class="font-bold text-indigo-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 input-theme rounded-full overflow-hidden border">
+              <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-300 w-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- General Equipment Info Section -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-lg">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-muted-theme mb-4 flex items-center gap-2 border-b border-theme pb-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i> Información General del Equipo
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-1">Modelo de la Unidad *</label>
+              <input type="text" id="unidadModelo" placeholder="Ej. Hi-Scan 6040i" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-1">N.º de Serie de la Unidad *</label>
+              <input type="text" id="numeroSerie" placeholder="Ej. RX-2026-8891" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-1">Fecha de Inspección</label>
+              <input type="date" id="fechaInspeccion" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-medium text-secondary-theme mb-1">Técnico Certificado / Responsable</label>
+              <input type="text" id="tecnicoNombre" placeholder="Nombre completo del técnico certificado" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-1">Ubicación del Equipo</label>
+              <input type="text" id="ubicacionCliente" placeholder="Ej. Puesto Apolo 1 - Área de Seguridad" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 transition">
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Checklist Sections (1 to 9) -->
+        <div id="checklistContainer" class="space-y-6"></div>
+
+        <!-- Section 10: Fault & Diagnosis Log -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-lg">
+          <div class="flex items-center justify-between border-b border-theme pb-3 mb-4">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-secondary-theme flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i> 10. Registro de Fallas & Diagnóstico
+            </h3>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-muted-theme">¿Falla en la unidad?</span>
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="tieneFalla" onchange="toggleFallaSection()" class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+              </label>
+            </div>
+          </div>
+
+          <div id="fallaDetails" class="hidden space-y-4 pt-2">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-secondary-theme mb-1">Síntoma Inicial</label>
+                <input type="text" id="sintomaInicial" placeholder="Describa el comportamiento o síntoma" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-secondary-theme mb-1">Categoría de Falla</label>
+                <select id="categoriaFalla" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+                  <option value="">Seleccionar Categoría...</option>
+                  <option value="Mecánica">Mecánica</option>
+                  <option value="Generador">Generador</option>
+                  <option value="AOCP">AOCP</option>
+                  <option value="Mal uso / abuso">Mal uso / abuso</option>
+                  <option value="Sistema de enfriamiento">Sistema de enfriamiento</option>
+                  <option value="Eléctrica">Eléctrica</option>
+                  <option value="Software">Software</option>
+                  <option value="PC">PC</option>
+                  <option value="Error del operador">Error del operador</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-secondary-theme mb-1">Subcategoría de Falla</label>
+                <input type="text" id="subcategoriaFalla" placeholder="Ej. Fuente de alimentación / Sensor de banda" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-secondary-theme mb-1">¿Resuelto?</label>
+                <select id="fallaResuelto" class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+                  <option value="SÍ">SÍ - Totalmente Solucionado</option>
+                  <option value="NO">NO - Pendiente de repuestos / revisión</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-1">Descripción de la Falla</label>
+              <textarea id="descripcionFalla" rows="2" placeholder="Detalles de la avería encontrada..." class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-secondary-theme mb-1">Diagnóstico Técnico</label>
+                <textarea id="diagnosticoFalla" rows="2" placeholder="Causa raíz identificada..." class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-secondary-theme mb-1">Acción Correctiva Realizada</label>
+                <textarea id="accionCorrectiva" rows="2" placeholder="Acciones o piezas reemplazadas..." class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 11: Photographic Evidence & General Observations -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-lg">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-secondary-theme mb-4 flex items-center gap-2 border-b border-theme pb-2">
+            <i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i> 11. Evidencia Fotográfica y Observaciones Generales
+          </h3>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-1">Observaciones / Notas Adicionales</label>
+              <textarea id="observacionesGenerales" rows="3" placeholder="Comentarios generales sobre la inspección, recomendaciones, etc." class="input-theme w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-secondary-theme mb-2">Adjuntar Fotografías de Respaldo</label>
+              <div class="flex flex-wrap items-center gap-3 mb-4">
+                <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl input-theme border text-cyan-400 text-xs font-medium transition">
+                  <i data-lucide="camera" class="w-4 h-4"></i> Tomar Foto
+                  <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden">
+                </label>
+
+                <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl input-theme border text-secondary-theme text-xs font-medium transition">
+                  <i data-lucide="image" class="w-4 h-4"></i> Galería / Archivo
+                  <input type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden">
+                </label>
+                <span class="text-xs text-muted-theme">Permite múltiples fotos (JPG, PNG).</span>
+              </div>
+
+              <div id="photoPreviewGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Footer -->
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button onclick="saveInspection()" class="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold shadow-lg shadow-emerald-500/20 transition transform active:scale-95">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Guardar Mantenimiento
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: HISTORIAL DE INSPECCIONES -->
+      <div id="viewHistory" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-xl font-bold app-title flex items-center gap-2">
+                <i data-lucide="folder-clock" class="text-indigo-500"></i> Historial de Inspecciones
+              </h2>
+              <p class="text-xs text-muted-theme mt-1">Consulte por día o verificación, previsualice, edite o exporte reportes PDF.</p>
+            </div>
+
+            <!-- Search, Date Filter & PDF Export -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-48">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-muted-theme"></i>
+                <input type="text" id="historySearch" oninput="resetPageAndRender()" placeholder="Buscar Serie/Modelo..." class="input-theme w-full pl-9 pr-3 py-2 border rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+
+              <div class="flex items-center gap-1 input-theme border rounded-xl px-2.5 py-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <input type="date" id="historyDateFilter" onchange="resetPageAndRender()" class="bg-transparent text-xs focus:outline-none">
+                <button onclick="clearDateFilter()" title="Limpiar filtro de fecha" class="text-muted-theme hover:text-red-500 ml-1">
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
+              </div>
+
+              <select id="historyFilter" onchange="resetPageAndRender()" class="input-theme px-3 py-2 border rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+                <option value="ALL">Todos los Estados</option>
+                <option value="OK">Sin Fallas</option>
+                <option value="FAIL">Con Fallas</option>
+              </select>
+
+              <button id="btnExportFilteredPDF" onclick="exportFilteredHistoryPDF()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition disabled:opacity-40 disabled:pointer-events-none">
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                <span>Exportar PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- History Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-theme text-muted-theme uppercase tracking-wider font-semibold">
+                  <th class="p-3">Fecha</th>
+                  <th class="p-3">Equipo / Modelo</th>
+                  <th class="p-3">N.º Serie</th>
+                  <th class="p-3">Técnico Certificado</th>
+                  <th class="p-3 text-center">Estado</th>
+                  <th class="p-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="historyTbody" class="divide-y border-theme text-secondary-theme"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagination & Empty State -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t border-theme">
+            <span id="historyCountText" class="text-xs text-muted-theme">Mostrando 0 registros</span>
+            <div class="flex items-center gap-2">
+              <button id="btnPrevPage" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg input-theme border text-xs font-medium disabled:opacity-40 disabled:pointer-events-none">
+                Anterior
+              </button>
+              <span id="pageIndicator" class="text-xs text-secondary-theme font-medium px-2">Página 1</span>
+              <button id="btnNextPage" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg input-theme border text-xs font-medium disabled:opacity-40 disabled:pointer-events-none">
+                Siguiente
+              </button>
+            </div>
+          </div>
+
+          <div id="historyEmptyState" class="hidden text-center py-12">
+            <i data-lucide="inbox" class="w-12 h-12 text-muted-theme mx-auto mb-3"></i>
+            <p class="text-sm text-muted-theme">No se encontraron inspecciones guardadas.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer General -->
+    <footer class="footer-app">
+      © 2026 - Mantenimiento Preventivo RX | Autor: <strong>Ericson Barillas</strong>
+    </footer>
+
+  </div>
+
+  <!-- PREVIEW MODAL -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-4xl max-h-[90vh] rounded-2xl border border-theme shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-theme flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="eye" class="w-5 h-5 text-indigo-400"></i>
+          <h3 class="text-base font-bold app-title">Previsualización de Registro</h3>
+        </div>
+        <button onclick="closePreviewModal()" class="text-muted-theme hover:text-red-500 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="previewModalContent" class="p-6 overflow-y-auto space-y-6 text-xs text-secondary-theme"></div>
+
+      <div class="px-6 py-3 border-t border-theme flex items-center justify-end gap-3">
+        <button onclick="closePreviewModal()" class="px-4 py-2 rounded-xl input-theme border text-xs font-medium">
+          Cerrar
+        </button>
+        <button id="btnModalEdit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Editar Registro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PDF AUDIT REPORT TEMPLATE FOR GENERATION -->
+  <div id="pdfTemplate" class="p-8 max-w-4xl mx-auto text-slate-900"></div>
+
+  <!-- UI Notification Toast -->
+  <div id="toast" class="fixed bottom-12 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 glass-card px-4 py-3 rounded-xl border border-theme shadow-2xl flex items-center gap-3">
+    <div id="toastIcon" class="text-emerald-500"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
+    <p id="toastMessage" class="text-xs font-medium app-title"></p>
+  </div>
+
+  <!-- Modular JavaScript Files -->
+  <script src="./js/checklist-data.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/pdf-export.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

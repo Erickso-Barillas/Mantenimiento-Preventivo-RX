@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #0f172a;
+  --bg-header: rgba(15, 23, 42, 0.92);
+  --bg-card: rgba(30, 41, 59, 0.85);
+  --bg-input: #0f172a;
+  --bg-row: rgba(15, 23, 42, 0.6);
+  --border-subtle: #334155;
+  --border-card: rgba(255, 255, 255, 0.08);
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-cyan: #38bdf8;
+  --scroll-track: #0f172a;
+  --scroll-thumb: #334155;
+}
+
+html.light-mode {
+  --bg-primary: #f1f5f9;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-card: rgba(255, 255, 255, 0.94);
+  --bg-input: #f8fafc;
+  --bg-row: #f8fafc;
+  --border-subtle: #cbd5e1;
+  --border-card: #cbd5e1;
+  --text-main: #0f172a;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
+  --accent-cyan: #0284c7;
+  --scroll-track: #e2e8f0;
+  --scroll-thumb: #94a3b8;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.app-header {
+  background-color: var(--bg-header);
+  border-color: var(--border-subtle);
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-card);
+}
+
+.app-title {
+  color: var(--text-main);
+}
+
+.app-subtitle,
+.text-muted-theme {
+  color: var(--text-muted);
+}
+
+.text-secondary-theme {
+  color: var(--text-secondary);
+}
+
+.border-theme {
+  border-color: var(--border-subtle);
+}
+
+.input-theme {
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border-color: var(--border-subtle);
+}
+
+.input-theme::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.row-theme {
+  background-color: var(--bg-row);
+  border-color: var(--border-subtle);
+}
+
+.footer-app {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 50;
+  background: var(--bg-header);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-subtle);
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.footer-app strong {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.status-btn {
+  transition: all 0.2s ease;
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
+
+.status-btn:hover {
+  color: var(--text-main);
+}
+
+.status-btn.active-realizado {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #059669 !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+}
+
+.status-btn.active-na {
+  background-color: #6b7280 !important;
+  color: #ffffff !important;
+  border-color: #4b5563 !important;
+  box-shadow: 0 0 12px rgba(107, 114, 128, 0.3);
+}
+
+.status-btn.active-falla {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+}
+
+#pdfTemplate {
+  display: none;
+  font-family: 'Inter', sans-serif;
+  color: #1e293b;
+  background: #ffffff;
+}
